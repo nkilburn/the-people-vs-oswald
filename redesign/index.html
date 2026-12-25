@@ -1,0 +1,5 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Three looks (rough mockups)</title>
+<style>body{margin:0;background:#222;font:16px Georgia,serif;display:flex;flex-direction:column;height:100vh}nav{display:flex;gap:8px;padding:10px;flex-wrap:wrap}button{padding:9px 16px;border:1px solid #888;background:#222;color:#eee;font:inherit;cursor:pointer}button[aria-pressed=true]{background:#eee;color:#000}iframe{border:0;flex:1;width:100%}</style>
+<nav><button data-f="home.html">Full home page</button><button data-f="b3-newsreel.html">Newest</button><button data-f="b2-newsreel.html">Newsreel 2</button><button data-f="a-broadcast.html">A. On the Air</button><button data-f="b-newsreel.html">B. The Newsreel</button><button data-f="c-noir.html">C. Noir</button></nav>
+<iframe id="v" title="Selected mockup"></iframe>
+<script>const b=[...document.querySelectorAll('button')];const go=x=>{v.src=x.dataset.f;b.forEach(y=>y.setAttribute('aria-pressed',y===x))};b.forEach(x=>x.onclick=()=>go(x));go(b[0]);</script>

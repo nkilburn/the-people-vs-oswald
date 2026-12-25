@@ -1,0 +1,60 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>A — On the Air (mockup)</title>
+<link href="https://fonts.googleapis.com/css2?family=League+Gothic&family=Old+Standard+TT:ital,wght@0,400;0,700;1,400&family=Oswald:wght@500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="base.css">
+<style>
+body{font-family:'Old Standard TT',serif;font-size:19px}
+h1,h2,.digits b{font-family:'League Gothic',sans-serif;font-weight:400;text-transform:uppercase}
+nav{display:flex;justify-content:space-between;align-items:center;padding:18px clamp(18px,6vw,90px);position:absolute;width:100%;z-index:3}
+.lamp{font:500 17px 'Oswald';letter-spacing:.2em;padding:8px 18px;border:2px solid #555;color:#666;transition:.3s}
+.lamp.on{color:#fff;border-color:#c8321f;background:#c8321f;box-shadow:0 0 45px #c8321f}
+nav a{color:#ddd;margin-left:24px}
+.hero{min-height:100vh;display:grid;grid-template-columns:1.1fr .9fr;align-items:end;padding-bottom:0;padding-top:90px;background:radial-gradient(ellipse 45% 70% at 72% 40%,#3a3a38,#000 75%)}
+h1{font-size:clamp(64px,10.5vw,170px);line-height:.88}
+.hero .words{align-self:center;padding:20px 0 60px}
+.script{min-height:5.2em;margin-top:28px;max-width:34ch;font-style:italic;font-size:22px}
+.listen{margin-top:14px;background:#eee;color:#000;border:0;border-radius:40px;padding:13px 28px;font:500 18px 'Oswald'}
+.face{justify-self:center;max-height:88vh;filter:contrast(1.15);-webkit-mask-image:linear-gradient(#000 70%,transparent);mask-image:linear-gradient(#000 70%,transparent)}
+canvas{display:block;width:100%;height:70px;margin-top:18px}
+h2{font-size:clamp(40px,6vw,84px);line-height:1;margin-bottom:26px}
+.radio{background:#141413;border-radius:220px 220px 14px 14px;padding:56px clamp(16px,5vw,60px) 34px;max-width:960px;margin:auto;border:2px solid #333}
+.dial{background:radial-gradient(#fff3cf,#d8b566);color:#1b1408;border-radius:8px;padding:18px 16px 6px;position:relative}
+.marks{display:flex;justify-content:space-between;font:500 13px 'Oswald';gap:4px;text-align:center}
+.marks button{background:none;border:0;color:inherit;font:inherit;padding:8px 2px;flex:1}
+.marks button::before{content:"";display:block;width:2px;height:22px;background:#1b1408;margin:0 auto 6px}
+input[type=range]{width:100%;accent-color:#c8321f;margin:6px 0}
+.station{min-height:250px;padding-top:30px;text-align:center}
+.station h3{font:400 clamp(44px,7vw,80px)/1 'League Gothic';text-transform:uppercase}
+.station p{max-width:48ch;margin:12px auto}
+@media(max-width:760px){.hero{grid-template-columns:1fr;padding-top:80px}.face{grid-row:1;max-height:52vh}.hero .words{padding-top:0}nav a{display:none}}
+</style>
+<nav><span class="lamp" id="lamp">ON AIR</span><span><a href="#case">The case</a><a href="#jury">Sit on the jury</a></span></nav>
+<section class="hero">
+ <div class="words"><h1>The trial history denied him</h1>
+  <p class="script" id="script" aria-live="polite"></p>
+  <canvas id="wave" width="600" height="70" aria-hidden="true"></canvas>
+  <button class="listen" id="listen">Start the broadcast</button></div>
+ <img class="face" src="oswald_mugshot.png" alt="Booking photograph of Lee Harvey Oswald">
+</section>
+<section><h2>Court opens June 1, 2027</h2><div class="clock" id="clock"></div></section>
+<section><div class="board" id="board"></div></section>
+<section id="case"><h2>Turn the dial</h2>
+ <div class="radio"><div class="dial"><div class="marks" id="marks"></div><input type="range" id="tune" min="0" max="6" value="0" aria-label="Tune through the timeline"></div>
+ <div class="station" id="station" aria-live="polite"></div></div></section>
+<section id="jury"><h2>You are the jury</h2><p class="note">Witnesses, attorneys and judge are voiced by AI. Testimony and evidence come from what was available in 1965.</p></section>
+<script src="shared.js"></script>
+<script>
+clock(document.getElementById('clock'));board(document.getElementById('board'));
+const lines=["Dallas, Texas. The year is 1965.","Lee Harvey Oswald has recovered from Jack Ruby's bullet.","The Warren Report says he acted alone.","Now he will have his day in court."];
+let li=0,live=false,timer;const sc=document.getElementById('script');
+function say(){const t=lines[li++%lines.length];let i=0;clearInterval(timer);
+ timer=setInterval(()=>{sc.textContent=t.slice(0,++i);if(i>=t.length){clearInterval(timer);setTimeout(say,1700);}},REDUCED?1:42);}
+say();
+document.getElementById('listen').onclick=e=>{live=!live;document.getElementById('lamp').classList.toggle('on',live);e.target.textContent=live?'Stop the broadcast':'Start the broadcast';};
+const c=document.getElementById('wave').getContext('2d');let t=0;
+(function draw(){c.clearRect(0,0,600,70);c.fillStyle='#ddd';for(let x=0;x<600;x+=7){const h=live?4+Math.abs(Math.sin(t/6+x/23)*Math.sin(t/11+x/61))*60:2;c.fillRect(x,35-h/2,3,h);}t++;if(!REDUCED)requestAnimationFrame(draw);})();
+const tune=document.getElementById('tune'),st=document.getElementById('station');
+let moved=false;function show(i){tune.value=i;const[d,h,p,f]=EVENTS[i];st.innerHTML=`<h3>${h}</h3><p>${p}</p><p class="note" style="margin:auto">${d} · ${kind(f)}</p>`;
+ if(moved&&!REDUCED&&st.animate)st.animate([{filter:'blur(9px)',opacity:.2},{filter:'blur(0)',opacity:1}],{duration:500});}
+EVENTS.forEach((ev,i)=>{const b=document.createElement('button');b.textContent=ev[0].replace(/, 19/," '");b.onclick=()=>show(i);document.getElementById('marks').appendChild(b);});
+show(0);moved=true;tune.oninput=()=>show(+tune.value);
+</script>
