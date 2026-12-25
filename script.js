@@ -7,7 +7,7 @@
   'use strict';
 
   // --- COUNTDOWN — FLIP CLOCK ---
-  const TARGET_DATE = new Date('2027-03-01T00:00:00-06:00'); // CST
+  const TARGET_DATE = new Date('2027-06-01T00:00:00-05:00'); // CDT
 
   function updateCountdown() {
     const now = new Date();
